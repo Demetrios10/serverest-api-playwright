@@ -7,7 +7,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
-    baseURL: "https://serverest.dev",
+    baseURL: process.env.SERVEREST_BASE_URL || "https://serverest.dev",
     extraHTTPHeaders: {
       Accept: "application/json",
     },

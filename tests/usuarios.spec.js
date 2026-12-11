@@ -5,9 +5,6 @@ test.describe("GET /usuarios", () => {
   test("Deve listar usuários com status 200", async ({ request }) => {
     const response = await request.get("/usuarios");
     expect(response.status()).toBe(200);
-
-    const body = await response.json();
-    console.log("Primeiro usuário:", JSON.stringify(body.usuarios[0], null, 2));
   });
 
   test("Deve retornar a quantidade igual ao tamanho da lista", async ({ request }) => {
