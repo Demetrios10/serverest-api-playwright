@@ -1,17 +1,20 @@
-import { test, expect } from "@playwright/test";
+import { test as base, expect } from "@playwright/test";
 import { criarUsuario, fazerLogin, gerarProduto } from "./helpers/dados.js";
 
+// Uma conta administrativa só é criada para os cenários que precisam dela.
+const test = base.extend({
+  cabecalhosAdmin: async ({ request }, use) => {
+    const admin = await criarUsuario(request);
+    const token = await fazerLogin(request, admin.email, admin.password);
+    await use({ Authorization: token });
+  },
+});
+
 test.describe("Produtos (rotas autenticadas)", () => {
-  let tokenAdmin;
 
-  test.beforeEach(async ({ request }) => {
-    const admin = await criarUsuario(request, "true");
-    tokenAdmin = await fazerLogin(request, admin.email, admin.password);
-  });
-
-  test("Admin deve cadastrar um produto", async ({ request }) => {
+  test("Admin deve cadastrar um produto", async ({ request, cabecalhosAdmin }) => {
     const response = await request.post("/produtos", {
-      headers: { Authorization: tokenAdmin },
+      headers: cabecalhosAdmin,
       data: gerarProduto(),
     });
     const body = await response.json();
@@ -52,23 +55,23 @@ test.describe("Produtos (rotas autenticadas)", () => {
     expect((await response.json()).message).toBe("Rota exclusiva para administradores");
   });
 
-  test("Não deve cadastrar produto com nome duplicado", async ({ request }) => {
+  test("Não deve cadastrar produto com nome duplicado", async ({ request, cabecalhosAdmin }) => {
     const produto = gerarProduto();
-    const headers = { Authorization: tokenAdmin };
+    const options = { headers: cabecalhosAdmin, data: produto };
+    const primeiroCadastro = await request.post("/produtos", options);
+    expect(primeiroCadastro.status(), "o primeiro cadastro precisa funcionar").toBe(201);
 
-    await request.post("/produtos", { headers, data: produto });
-    const response = await request.post("/produtos", { headers, data: produto });
+    const response = await request.post("/produtos", options);
 
     expect(response.status()).toBe(400);
     expect((await response.json()).message).toBe("Já existe produto com esse nome");
   });
 
-  test("Fluxo E2E: cadastrar, consultar, alterar e excluir produto", async ({ request }) => {
+  test("Fluxo E2E: cadastrar, consultar, alterar e excluir produto", async ({ request, cabecalhosAdmin }) => {
     const produto = gerarProduto();
-    const headers = { Authorization: tokenAdmin };
 
     // 1. Cadastrar
-    const criar = await request.post("/produtos", { headers, data: produto });
+    const criar = await request.post("/produtos", { headers: cabecalhosAdmin, data: produto });
     expect(criar.status()).toBe(201);
     const { _id } = await criar.json();
 
@@ -79,14 +82,16 @@ test.describe("Produtos (rotas autenticadas)", () => {
 
     // 3. Alterar preço
     const alterar = await request.put(`/produtos/${_id}`, {
-      headers,
+      headers: cabecalhosAdmin,
       data: { ...produto, preco: 999 },
     });
     expect(alterar.status()).toBe(200);
-    expect((await (await request.get(`/produtos/${_id}`)).json()).preco).toBe(999);
+    const produtoAlterado = await request.get(`/produtos/${_id}`);
+    expect(produtoAlterado.status()).toBe(200);
+    expect((await produtoAlterado.json()).preco).toBe(999);
 
     // 4. Excluir
-    const excluir = await request.delete(`/produtos/${_id}`, { headers });
+    const excluir = await request.delete(`/produtos/${_id}`, { headers: cabecalhosAdmin });
     expect(excluir.status()).toBe(200);
     expect((await excluir.json()).message).toBe("Registro excluído com sucesso");
   });
