@@ -10,25 +10,30 @@ on:
     # Regressivo diário às 06:00 (horário de Brasília = 09:00 UTC)
     - cron: "0 9 * * *"
 
+permissions:
+  contents: read
+
 jobs:
   testes:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
-          node-version: 20
+          node-version: 24
+          cache: npm
 
       - name: Instalar dependências
-        run: npm install
+        run: npm ci
 
       - name: Executar testes
         run: npx playwright test
 
       - name: Publicar relatório
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: playwright-report
           path: playwright-report/

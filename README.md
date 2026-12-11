@@ -38,17 +38,18 @@ Demonstrar práticas de automação de testes de API:
 │   ├── login.spec.js
 │   └── produtos.spec.js
 ├── playwright.config.js               # baseURL, reporters, retries
-└── package.json
+├── package.json
+└── package-lock.json
 ```
 
 ## ▶️ Como executar
 
-Pré-requisito: [Node.js](https://nodejs.org) 18 ou superior.
+Pré-requisito: [Node.js](https://nodejs.org) 24, mesma versão utilizada no CI.
 
 ```bash
 git clone https://github.com/Demetrios10/serverest-api-playwright.git
 cd serverest-api-playwright
-npm install
+npm ci
 
 npm test                 # todos os testes
 npm run test:usuarios    # apenas usuários
@@ -58,6 +59,17 @@ npm run report           # abre o relatório HTML
 ```
 
 > Como são testes só de API, não é preciso instalar navegadores (`npx playwright install`).
+
+Sem configuração extra, os testes usam a API pública. Para reproduzir a execução com um banco
+isolado, suba uma [instância local do ServeRest](https://github.com/ServeRest/ServeRest)
+e aponte a configuração para ela:
+
+```bash
+SERVEREST_BASE_URL=http://127.0.0.1:3000 npm test
+```
+
+No PowerShell, defina `$env:SERVEREST_BASE_URL = "http://127.0.0.1:3000"` antes de executar
+`npm test`. O `npm ci` usa as versões do `package-lock.json`; o agendamento diário mantém a URL pública.
 
 ## 🛠️ Tecnologias
 
