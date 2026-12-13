@@ -15,7 +15,8 @@ Demonstrar práticas de automação de testes de API:
 - **Massa de dados dinâmica**, para que os testes sejam independentes e possam rodar em paralelo
 - Fluxo **E2E** de CRUD completo
 - **Integração contínua** com GitHub Actions e relatório HTML
-- **Regressivo agendado**: a suíte roda automaticamente todos os dias às 06:00 (horário de Brasília)
+- **Regressão local no CI** em pushes e pull requests, sem depender da disponibilidade da API pública
+- **Diagnóstico da API pública** diariamente às 06:00 (Brasília) e por disparo manual no GitHub Actions
 
 ## 📋 Cobertura
 
@@ -37,7 +38,8 @@ Demonstrar práticas de automação de testes de API:
 │   ├── usuarios.spec.js
 │   ├── login.spec.js
 │   └── produtos.spec.js
-├── playwright.config.js               # baseURL, reporters, retries
+├── playwright.config.js               # configuração padrão (API pública ou URL informada)
+├── playwright.local.config.js         # inicia ServeRest local para a regressão
 ├── package.json
 └── package-lock.json
 ```
@@ -51,7 +53,8 @@ git clone https://github.com/Demetrios10/serverest-api-playwright.git
 cd serverest-api-playwright
 npm ci
 
-npm test                 # todos os testes
+npm run test:local       # recomendado: inicia e encerra a API local automaticamente
+npm test                 # todos os testes contra a API pública por padrão
 npm run test:usuarios    # apenas usuários
 npm run test:login       # apenas login
 npm run test:produtos    # apenas produtos
@@ -60,16 +63,15 @@ npm run report           # abre o relatório HTML
 
 > Como são testes só de API, não é preciso instalar navegadores (`npx playwright install`).
 
-Sem configuração extra, os testes usam a API pública. Para reproduzir a execução com um banco
-isolado, suba uma [instância local do ServeRest](https://github.com/ServeRest/ServeRest)
-e aponte a configuração para ela:
+A regressão local inicia uma instância nova do ServeRest 3.8.0 na porta `3392`. Ela usa dados descartáveis, não exige conta ou credenciais e não reaproveita uma instância já aberta. A primeira execução precisa de internet para obter o pacote pelo npm.
+
+Os comandos `npm test` e `npm run test:usuarios` (assim como os de login e produtos) usam a demonstração pública por padrão. Essa suíte cria e altera registros de teste; não aponte para ambientes com dados reais. Para usar uma instância de teste que você já iniciou:
 
 ```bash
 SERVEREST_BASE_URL=http://127.0.0.1:3000 npm test
 ```
 
-No PowerShell, defina `$env:SERVEREST_BASE_URL = "http://127.0.0.1:3000"` antes de executar
-`npm test`. O `npm ci` usa as versões do `package-lock.json`; o agendamento diário mantém a URL pública.
+No PowerShell, defina `$env:SERVEREST_BASE_URL = "http://127.0.0.1:3000"` antes de executar `npm test`.
 
 ## 🛠️ Tecnologias
 

@@ -7,7 +7,7 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    # Regressivo diário às 06:00 (horário de Brasília = 09:00 UTC)
+    # Diagnóstico da API pública às 06:00 (horário de Brasília = 09:00 UTC)
     - cron: "0 9 * * *"
 
 permissions:
@@ -28,8 +28,13 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
-      - name: Executar testes
-        run: npx playwright test
+      - name: Executar regressão com ServeRest local
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        run: npm run test:local
+
+      - name: Executar diagnóstico da API pública
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: npm test
 
       - name: Publicar relatório
         if: always()
