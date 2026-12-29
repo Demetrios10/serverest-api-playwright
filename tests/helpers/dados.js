@@ -1,8 +1,9 @@
+import { randomUUID } from "node:crypto";
 import { expect } from "@playwright/test";
 
 // A ServeRest é pública e compartilhada: dados únicos evitam conflito entre execuções
 function sufixoUnico() {
-  return `${Date.now()}_${Math.floor(Math.random() * 100000)}`;
+  return randomUUID();
 }
 
 export function gerarEmail() {
