@@ -83,3 +83,5 @@ No PowerShell, defina `$env:SERVEREST_BASE_URL = "http://127.0.0.1:3000"` antes 
 
 **Demetrios** — Analista de QA
 [GitHub](https://github.com/Demetrios10)
+
+[Guia de manutenção e qualidade](docs/GUIA-MANUTENCAO.md) — arquitetura, comandos de verificação e checklist de revisão.

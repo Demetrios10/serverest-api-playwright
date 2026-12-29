@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "playwright test",
+    "test:unit": "node --test quality_tests/*.test.js",
     "test:local": "playwright test --config=playwright.local.config.js",
     "test:usuarios": "playwright test tests/usuarios.spec.js",
     "test:login": "playwright test tests/login.spec.js",

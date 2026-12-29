@@ -28,6 +28,9 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
+      - name: Verificar massa de teste sem API
+        run: npm run test:unit
+
       - name: Executar regressão com ServeRest local
         if: github.event_name == 'push' || github.event_name == 'pull_request'
         run: npm run test:local
