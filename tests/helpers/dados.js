@@ -1,32 +1,7 @@
-import { randomUUID } from "node:crypto";
 import { expect } from "@playwright/test";
+import { gerarUsuario } from "./massa.js";
 
-// A ServeRest é pública e compartilhada: dados únicos evitam conflito entre execuções
-function sufixoUnico() {
-  return randomUUID();
-}
-
-export function gerarEmail() {
-  return `qa_${sufixoUnico()}@teste.com`;
-}
-
-export function gerarUsuario(admin = "true") {
-  return {
-    nome: "Usuario Teste QA",
-    email: gerarEmail(),
-    password: "teste123",
-    administrador: admin,
-  };
-}
-
-export function gerarProduto() {
-  return {
-    nome: `Produto QA ${sufixoUnico()}`,
-    preco: 150,
-    descricao: "Produto criado via teste automatizado",
-    quantidade: 10,
-  };
-}
+export { gerarEmail, gerarProduto, gerarUsuario } from "./massa.js";
 
 export async function criarUsuario(request, admin = "true") {
   const usuario = gerarUsuario(admin);
